@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReviewIQ | Product Review Analyzer</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; font-family: Arial, sans-serif;
+            background: #f3f5fa; color: #202638;
+        }
+        header {
+            background: linear-gradient(120deg, #182848, #3157b7);
+            color: white; padding: 28px 8%;
+        }
+        header h1 { margin: 0; font-size: 32px; }
+        header p { margin: 8px 0 0; color: #e1e9ff; }
+        main { max-width: 950px; margin: 35px auto; padding: 0 18px; }
+        .panel {
+            background: white; padding: 25px; border-radius: 13px;
+            margin-bottom: 22px; box-shadow: 0 4px 18px #17264a12;
+        }
+        h2 { color: #182848; margin-top: 0; }
+        textarea {
+            width: 100%; min-height: 155px; padding: 13px;
+            border: 1px solid #cbd1df; border-radius: 8px;
+            font: inherit; resize: vertical;
+        }
+        input[type=file] { margin: 14px 0; max-width: 100%; }
+        button {
+            background: #3157b7; color: white; border: 0;
+            padding: 13px 23px; border-radius: 8px;
+            cursor: pointer; font-size: 16px;
+        }
+        button:hover { background: #203f91; }
+        .cards {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+        }
+        .card {
+            padding: 18px 10px; background: #eef2ff;
+            border-radius: 9px; text-align: center;
+        }
+        .card p { margin: 0 0 8px; color: #58627a; }
+        .card h3 { margin: 0; font-size: 28px; }
+        .positive { color: #16834b; }
+        .negative { color: #c73535; }
+        .neutral { color: #a16a00; }
+        .review { padding: 13px 0; border-bottom: 1px solid #e8eaf0; }
+        .review:last-child { border-bottom: 0; }
+        .error { color: #c62828; font-weight: bold; }
+        footer { text-align: center; padding: 25px; color: #687086; }
+        @media (max-width: 650px) {
+            .cards { grid-template-columns: repeat(2, 1fr); }
+            header { padding: 24px 6%; }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>ReviewIQ</h1>
+    <p>Understand customer feedback with review sentiment analysis</p>
+</header>
+
+<main>
+    <section class="panel">
+        <h2>Analyse Product Reviews</h2>
+        <p>Enter one review per line, or upload a CSV file with a review column.</p>
+        <form method="POST" enctype="multipart/form-data">
+            <label for="reviews"><strong>Enter reviews</strong></label>
+            <textarea id="reviews" name="reviews"
+                placeholder="The product is excellent.&#10;The delivery was very slow.&#10;The quality is average."></textarea>
+            <p><strong>Or upload a CSV file</strong></p>
+            <input type="file" name="file" accept=".csv">
+            <br><br>
+            <button type="submit">Analyse Reviews</button>
+        </form>
+    </section>
+
+    {% if error %}
+    <section class="panel"><p class="error">{{ error }}</p></section>
+    {% endif %}
+
+    {% if results %}
+    <section class="panel">
+        <h2>Analysis Dashboard</h2>
+        <div class="cards">
+            <div class="card"><p>Total Reviews</p><h3>{{ total }}</h3></div>
+            <div class="card"><p>Positive</p><h3 class="positive">{{ positive }}</h3></div>
+            <div class="card"><p>Negative</p><h3 class="negative">{{ negative }}</h3></div>
+            <div class="card"><p>Neutral</p><h3 class="neutral">{{ neutral }}</h3></div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Review Results</h2>
+        {% for item in results %}
+        <div class="review">
+            <p>{{ item.review }}</p>
+            {% if item.sentiment == "Positive" %}
+                <strong class="positive">Positive</strong>
+            {% elif item.sentiment == "Negative" %}
+                <strong class="negative">Negative</strong>
+            {% else %}
+                <strong class="neutral">Neutral</strong>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </section>
+    {% endif %}
+</main>
+
+<footer>ReviewIQ | Customer Product Review Analyzer</footer>
+</body>
+</html>
